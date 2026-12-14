@@ -1,0 +1,1 @@
+# egal-ai-spfx-deploy
