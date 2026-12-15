@@ -1,0 +1,113 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#",
+  "handler": "Microsoft.Azure.CreateUIDef",
+  "version": "0.1.2-preview",
+  "parameters": {
+    "basics": [
+      {
+        "name": "sharePointSiteUrl",
+        "type": "Microsoft.Common.TextBox",
+        "label": "SharePoint Site URL",
+        "defaultValue": "",
+        "toolTip": "Full URL of the SharePoint site where Legal Document Comparison is installed (e.g., https://contoso.sharepoint.com/sites/LegalDocComparison).",
+        "constraints": {
+          "required": true,
+          "regex": "^https://[a-zA-Z0-9-]+\\.sharepoint\\.com(/.*)?$",
+          "validationMessage": "Enter a valid SharePoint HTTPS URL (e.g., https://contoso.sharepoint.com/sites/LegalDocComparison)."
+        }
+      },
+      {
+        "name": "sharePointLibrary",
+        "type": "Microsoft.Common.TextBox",
+        "label": "SharePoint Document Library Name",
+        "defaultValue": "LDC_ContractDocuments",
+        "toolTip": "Name of the SharePoint document library holding contract documents.",
+        "constraints": {
+          "required": true
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "aiSettings",
+        "label": "AI & Security Settings",
+        "elements": [
+          {
+            "name": "namePrefix",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Resource Name Prefix",
+            "defaultValue": "ldcprod",
+            "toolTip": "Short alphanumeric prefix (3-12 characters) for naming your Azure OpenAI, Function App, and Storage resources.",
+            "constraints": {
+              "required": true,
+              "regex": "^[a-zA-Z0-9]{3,12}$",
+              "validationMessage": "Use 3 to 12 letters or numbers only."
+            }
+          },
+          {
+            "name": "openAiDeploymentName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Primary Model Deployment Name",
+            "defaultValue": "gpt-4o-mini",
+            "toolTip": "Azure OpenAI deployment name used for clause extraction."
+          },
+          {
+            "name": "openAiCompareDeploymentName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Comparison Model Deployment Name",
+            "defaultValue": "gpt-4.1-mini",
+            "toolTip": "Azure OpenAI deployment name used for contract comparison."
+          },
+          {
+            "name": "entraInfo",
+            "type": "Microsoft.Common.InfoBox",
+            "visible": true,
+            "options": {
+              "icon": "Info",
+              "text": "Before you deploy: your Entra admin must create an app registration (single tenant) that exposes the API scope access_as_user, has a client secret, and has the Microsoft Graph application permission Sites.ReadWrite.All with admin consent. Paste its Application (client) ID and secret below. Full steps are in the README of this repository.",
+              "uri": "https://github.com/Prethish-veelead/legal-ai-spfx-deploy#before-you-deploy"
+            }
+          },
+          {
+            "name": "entraClientId",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Entra App Registration - Application (client) ID",
+            "toolTip": "The Application (client) ID of the app registration created in the README, step 1. Sign-in with this app is the only gate to the API.",
+            "constraints": {
+              "required": true,
+              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "validationMessage": "Enter the client ID as a GUID, for example 11111111-2222-3333-4444-555555555555."
+            }
+          },
+          {
+            "name": "entraClientSecret",
+            "type": "Microsoft.Common.PasswordBox",
+            "label": {
+              "password": "Entra App Client Secret",
+              "confirmPassword": "Confirm client secret"
+            },
+            "toolTip": {
+              "password": "The client secret value (not the secret ID) of the same app registration. Used by the backend to read SharePoint."
+            },
+            "options": {
+              "hideConfirmation": true
+            },
+            "constraints": {
+              "required": true
+            }
+          }
+        ]
+      }
+    ],
+    "outputs": {
+      "location": "[location()]",
+      "sharePointSiteUrl": "[basics('sharePointSiteUrl')]",
+      "sharePointLibrary": "[basics('sharePointLibrary')]",
+      "namePrefix": "[steps('aiSettings').namePrefix]",
+      "openAiDeploymentName": "[steps('aiSettings').openAiDeploymentName]",
+      "openAiCompareDeploymentName": "[steps('aiSettings').openAiCompareDeploymentName]",
+      "entraClientId": "[steps('aiSettings').entraClientId]",
+      "entraClientSecret": "[steps('aiSettings').entraClientSecret]"
+    }
+  }
+}
